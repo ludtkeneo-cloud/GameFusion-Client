@@ -1,4 +1,4 @@
-name: Build GameFusion Client (.exe)
+name: Build GameFusion Client v3 (Cyber Edition)
 
 on:
   push:
@@ -26,18 +26,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
-      - name: GameFusionClient.exe bauen
+      - name: Schnelle Sofortstart-Version (Fast ZIP) bauen
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name "GameFusionClient" --collect-all customtkinter main.py
+          pyinstaller --noconfirm --onedir --windowed --noupx --name "GameFusionClient" --collect-all webview --collect-all clr_loader --collect-all pythonnet --exclude-module matplotlib --exclude-module numpy --exclude-module scipy main.py
+          Compress-Archive -Path dist/GameFusionClient/* -DestinationPath dist/GameFusionClient-Fast.zip
 
-      - name: Als Test-Download speichern
-        uses: actions/upload-artifact@v4
-        with:
-          name: GameFusionClient-Windows
-          path: dist/GameFusionClient.exe
+      - name: Einzel-EXE bauen
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --noupx --name "GameFusionClient" --collect-all webview --collect-all clr_loader --collect-all pythonnet --exclude-module matplotlib --exclude-module numpy --exclude-module scipy main.py
 
-      - name: Automatisch als GitHub Release veröffentlichen (bei Tag v*)
+      - name: Als Release veröffentlichen (bei Tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/GameFusionClient.exe
+          files: |
+            dist/GameFusionClient.exe
+            dist/GameFusionClient-Fast.zip
